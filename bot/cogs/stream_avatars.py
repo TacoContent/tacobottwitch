@@ -298,8 +298,9 @@ class StreamAvatars(commands.Cog):
                 return
 
         except Exception as e:
+            channel_name = message.channel.name if message and message.channel else "unknown"
             self.log.error(
-                message.channel.name, f"{self._module}.{self._class}.{_method}", str(e), traceback.format_exc()
+                channel_name, f"{self._module}.{self._class}.{_method}", str(e), traceback.format_exc()
             )
 
     def init_channel_settings(self, channel: str) -> None:
