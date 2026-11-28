@@ -142,10 +142,12 @@ class StreamAvatars(commands.Cog):
             # if the user is not a known taco user, decline the duel if there is a buyin
             if not self.permissions_helper.has_linked_account(challenger) and buyin > 0:
                 await message.channel.send("!decline")
+                self.log.debug(channel, f"{self._module}.{self._class}.{_method}", "Challenger has no linked account and buyin is greater than 0")
                 # will be tracked by the !decline listener
                 return
             else:
                 await message.channel.send("!accept")
+                self.log.debug(channel, f"{self._module}.{self._class}.{_method}", "Challenger has a linked account or buyin is 0")
                 # will be tracked by the !accept listener
                 return
         except Exception as e:
