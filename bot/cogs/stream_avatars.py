@@ -295,6 +295,8 @@ class StreamAvatars(commands.Cog):
 
                 return
             else:
+                self.log.debug(channel, f"{self._module}.{self._class}.{_method}", "Message did not match any known patterns")
+                self.log.debug(channel, f"{self._module}.{self._class}.{_method}", f"Message content: {message.content if message else 'unknown'}")
                 return
 
         except Exception as e:
