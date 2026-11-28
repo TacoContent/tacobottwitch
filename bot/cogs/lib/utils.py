@@ -10,7 +10,7 @@ import requests
 
 
 def dict_get(dictionary, key, default_value=None) -> typing.Any:
-    if key in dictionary.keys():
+    if key in dictionary:
         return dictionary[key] or default_value
     else:
         return default_value
@@ -27,7 +27,7 @@ def get_scalar_result(conn, sql, default_value=None, *args) -> typing.Any:
         return default_value
 
 
-def clean_channel_name(channel: typing.Optional[str]) -> str:
+def clean_channel_name(channel: str | None) -> str:
     if channel is None:
         return ""
 
@@ -38,7 +38,7 @@ def str2bool(v) -> bool:
     return v.lower() in ("yes", "true", "yup", "1", "t", "y", "on")
 
 
-def chunk_list(lst, size) -> typing.List[typing.List[typing.Any]]:
+def chunk_list(lst, size) -> typing.Generator[list[typing.Any], None, None]:
     # looping till length l
     for i in range(0, len(lst), size):
         yield lst[i : i + size]
@@ -58,9 +58,9 @@ def get_random_name(noun_count=1, adjective_count=1) -> str:
         print(ex)
         traceback.print_exc()
         try:
-            nouns = requests.get(f"https://random-word-form.herokuapp.com/random/noun?count={str(noun_count)}").json()
+            nouns = requests.get(f"https://random-word-form.herokuapp.com/random/noun?count={noun_count!s}").json()
             adjectives = requests.get(
-                f"https://random-word-form.herokuapp.com/random/adjective?count={str(adjective_count)}"
+                f"https://random-word-form.herokuapp.com/random/adjective?count={adjective_count!s}"
             ).json()
             results = adjectives + nouns
             print("FROM random-word-form")
@@ -71,7 +71,7 @@ def get_random_name(noun_count=1, adjective_count=1) -> str:
             try:
                 print("FROM random-word-api")
                 results = requests.get(
-                    f"https://random-word-api.herokuapp.com/word?number={str(noun_count + adjective_count)}&swear=0"
+                    f"https://random-word-api.herokuapp.com/word?number={noun_count + adjective_count!s}&swear=0"
                 ).json()
                 return " ".join(w.title() for w in results)
             except Exception as ex:
@@ -80,19 +80,31 @@ def get_random_name(noun_count=1, adjective_count=1) -> str:
                 return "New Voice Channel"
 
 
-def to_timestamp(date, tz: typing.Optional[datetime.timezone] = None) -> float:
-    return (date - datetime.datetime(1970, 1, 1, tzinfo=tz)).total_seconds()
+def to_timestamp(date: datetime.datetime, tz: datetime.timezone | None = None) -> float:
+     # 1. Decide which timezone to use (default to UTC if none is provided)
+    target_tz = tz or date.tzinfo or datetime.UTC
+
+    # 2. Make sure `date` is timezone-aware
+    if date.tzinfo is None:
+        date = date.replace(tzinfo=target_tz)
+    else:
+        date = date.astimezone(target_tz)
+
+    # 3. Subtract using the exact same timezone
+    return (
+        date - datetime.datetime(1970, 1, 1, tzinfo=target_tz)
+    ).total_seconds()
 
 
-def from_timestamp(timestamp) -> datetime.datetime:
-    return datetime.datetime.fromtimestamp(timestamp)
+def from_timestamp(timestamp: float, tz: datetime.timezone | None = datetime.UTC) -> datetime.datetime:
+    return datetime.datetime.fromtimestamp(timestamp, tz=tz)
 
 
-def get_timestamp() -> float:
-    return to_timestamp(datetime.datetime.now(tz=datetime.timezone.utc))
+def get_timestamp(tz: datetime.timezone | None = datetime.UTC) -> float:
+    return to_timestamp(datetime.datetime.now(tz=datetime.UTC), tz=tz)
 
 
-def load_from_gist(type, count) -> typing.List[str]:
+def load_from_gist(type, count) -> list[str]:
     types = ["adjectives", "nouns", "verbs"]
     if type not in types:
         type = "nouns"
@@ -108,7 +120,7 @@ def load_from_gist(type, count) -> typing.List[str]:
     return random.sample(jdata, count)
 
 
-def get_args_dict(func, args, kwargs) -> typing.Dict[str, typing.Any]:
+def get_args_dict(func, args, kwargs) -> dict[str, typing.Any]:
     args_names = func.__code__.co_varnames[: func.__code__.co_argcount]
     return {**dict(zip(args_names, args)), **kwargs}
 

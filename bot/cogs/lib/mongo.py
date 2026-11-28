@@ -97,7 +97,7 @@ class MongoDatabase:
                 "message": message,
                 "stack_trace": stackTrace,
             }
-            self.connection.logs.insert_one(payload)
+            self.connection.logs.insert_one(payload)  # type: ignore
         except Exception as ex:
             self.log(
                 level=loglevel.LogLevel.PRINT,
@@ -116,7 +116,7 @@ class MongoDatabase:
             if self.connection is None:
                 self.open()
             channel = utils.clean_channel_name(channel)
-            self.connection.logs.delete_many({"channel": channel})
+            self.connection.logs.delete_many({"channel": channel})  # type: ignore
         except Exception as ex:
             self.log(
                 level=loglevel.LogLevel.ERROR,
