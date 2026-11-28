@@ -108,6 +108,7 @@ class StreamAvatars(commands.Cog):
         _method = inspect.stack()[0][3]
         try:
             if message.author is None or message.channel is None:
+
                 return
             channel = utils.clean_channel_name(message.channel.name)
 
@@ -218,6 +219,11 @@ class StreamAvatars(commands.Cog):
             self.db.close_twitch_stream_avatar_open_duels(channel)
 
             if sender != channel:
+                self.log.debug(channel, f"{self._module}.{self._class}.{_method}", "Sender is not the channel")
+
+            # check if sender is in the channel and a mod
+            if not message.author.is_mod and sender != channel:
+                self.log.debug(channel, f"{self._module}.{self._class}.{_method}", "Sender is not a mod and not the channel")
                 return
             # if message.content matches epic regex
             start_duel_match = start_match_regex.match(message.content)
