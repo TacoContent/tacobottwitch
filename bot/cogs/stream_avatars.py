@@ -218,13 +218,13 @@ class StreamAvatars(commands.Cog):
             # close any unknown, open duels
             self.db.close_twitch_stream_avatar_open_duels(channel)
 
-            if sender != channel:
-                self.log.debug(channel, f"{self._module}.{self._class}.{_method}", "Sender is not the channel")
+            # if sender != channel:
+            #     self.log.debug(channel, f"{self._module}.{self._class}.{_method}", "Sender is not the channel")
 
             # check if sender is in the channel and a mod
-            if not message.author.is_mod and sender != channel:
-                self.log.debug(channel, f"{self._module}.{self._class}.{_method}", "Sender is not a mod and not the channel")
-                return
+            # if not message.author.is_mod and sender != channel:
+            #     self.log.debug(channel, f"{self._module}.{self._class}.{_method}", "Sender is not a mod and not the channel")
+            #     return
             # if message.content matches epic regex
             start_duel_match = start_match_regex.match(message.content)
             accept_match = accept_match_regex.match(message.content)
